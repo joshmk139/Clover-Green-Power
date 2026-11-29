@@ -24,32 +24,34 @@
     const header = document.getElementById("site-header");
     if (!header) return;
 
-    const links = NAV_LINKS.map(
-      (l) =>
-        `<li><a href="${l.href}" class="${l.page === currentPage ? "active" : ""}">${l.label}</a></li>`
-    ).join("");
+    const item = (l) => {
+      const current = l.page === currentPage;
+      const currentAttr = current ? ' aria-current="page"' : "";
+      return `<li><a href="${l.href}" class="${current ? "active" : ""}"${currentAttr}>${l.label}</a></li>`;
+    };
 
-    const mobileLinks = NAV_LINKS.map(
-      (l) =>
-        `<li><a href="${l.href}" class="${l.page === currentPage ? "active" : ""}">${l.label}</a></li>`
-    ).join("");
+    const links = NAV_LINKS.map(item).join("");
 
     header.innerHTML = `
       <div class="container nav-inner">
         <a href="index.html" class="logo">
-          <span class="logo-icon"><i data-lucide="leaf"></i></span>
+          <span class="logo-icon" aria-hidden="true"><i data-lucide="leaf"></i></span>
           <span class="logo-text">${SITE.name}</span>
         </a>
-        <ul class="nav-links">${links}</ul>
-        <div class="nav-cta"><a href="investment.html" class="btn-primary">Invest With Us</a></div>
-        <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" id="menu-toggle">
+        <nav aria-label="Primary">
+          <ul class="nav-links">${links}</ul>
+        </nav>
+        <div class="nav-cta"><a href="contact.html" class="btn-primary">Partner with us</a></div>
+        <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" id="menu-toggle">
           <i data-lucide="menu" id="menu-icon"></i>
         </button>
       </div>
       <div class="mobile-menu" id="mobile-menu">
-        <ul>${mobileLinks}
-          <li class="mobile-menu-cta"><a href="investment.html" class="btn-primary">Invest With Us</a></li>
-        </ul>
+        <nav aria-label="Mobile">
+          <ul>${links}
+            <li class="mobile-menu-cta"><a href="contact.html" class="btn-primary">Partner with us</a></li>
+          </ul>
+        </nav>
       </div>`;
 
   }
@@ -73,39 +75,26 @@
               <span class="logo-text">${SITE.name}</span>
             </a>
             <p class="mt-4 footer-desc">
-              Building Nigeria's renewable energy future through solar, hydro, wind, biodegradable energy, and smart grid innovation.
+              Green power for the automotive sector in Africa, starting in Nigeria. Cross River State is the intended pioneer, with the State Government.
             </p>
-            <div class="social-links">
-              <a href="#" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
-              <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
-              <a href="#" aria-label="Instagram"><i data-lucide="instagram"></i></a>
-            </div>
           </div>
           <div>
-            <h3 class="font-display footer-title">Quick Links</h3>
+            <h3 class="font-display footer-title">Pages</h3>
             <ul class="mt-4 footer-links">${quickLinks}</ul>
           </div>
           <div>
             <h3 class="font-display footer-title">Contact</h3>
             <ul class="mt-4 footer-contact">
-              <li class="flex items-start gap-2"><i data-lucide="map-pin" class="footer-icon footer-icon--offset" aria-hidden="true"></i>${SITE.address}</li>
-              <li class="flex items-center gap-2"><i data-lucide="phone" class="footer-icon" aria-hidden="true"></i>${SITE.phone}</li>
+              <li class="flex items-start gap-2"><i data-lucide="map-pin" class="footer-icon footer-icon--offset" aria-hidden="true"></i><span>Programme — ${SITE.programmeAddress}</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="map-pin" class="footer-icon footer-icon--offset" aria-hidden="true"></i><span>Office — ${SITE.address}</span></li>
+              <li class="flex items-center gap-2"><i data-lucide="phone" class="footer-icon" aria-hidden="true"></i><span>${SITE.phone}</span></li>
               <li class="flex items-center gap-2"><i data-lucide="mail" class="footer-icon" aria-hidden="true"></i><a href="mailto:${SITE.email}">${SITE.email}</a></li>
             </ul>
-          </div>
-          <div>
-            <h3 class="font-display footer-title">Newsletter</h3>
-            <p class="mt-4 footer-newsletter-text">Stay updated on projects, impact, and investment opportunities.</p>
-            <form id="newsletter-form" class="mt-4 footer-newsletter-form">
-              <input type="email" class="input-field" placeholder="Your email" aria-label="Email for newsletter" required />
-              <button type="submit" class="btn-primary footer-newsletter-btn">Subscribe</button>
-            </form>
-            <p id="newsletter-msg" role="status" aria-live="polite"></p>
           </div>
         </div>
         <div class="footer-bottom">
           <p>&copy; ${new Date().getFullYear()} ${SITE.name}. All rights reserved.</p>
-          <p>Powering Nigeria sustainably.</p>
+          <p>Cross River is the intended first state. No offer of securities is made here.</p>
         </div>
       </div>`;
 
@@ -353,30 +342,83 @@
     });
   }
 
+  function syncFaqState() {
+    document.querySelectorAll(".faq-item").forEach((item) => {
+      const btn = item.querySelector(".faq-question");
+      const open = item.classList.contains("open");
+      if (btn) btn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
   function initFAQ() {
     document.querySelectorAll(".faq-item").forEach((item) => {
       const btn = item.querySelector(".faq-question");
+      if (!btn) return;
       btn.addEventListener("click", () => {
         const wasOpen = item.classList.contains("open");
         document.querySelectorAll(".faq-item").forEach((i) => i.classList.remove("open"));
         if (!wasOpen) item.classList.add("open");
+        syncFaqState();
       });
     });
     const first = document.querySelector(".faq-item");
     if (first) first.classList.add("open");
+    syncFaqState();
   }
 
   function validateEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
+  const FIELD_LABELS = {
+    name: "Name",
+    email: "Email",
+    phone: "Phone number",
+    role: "Who you are writing as",
+    message: "Message",
+    range: "Indication of interest",
+  };
+
+  function markField(input, err, message) {
+    if (!input) return;
+    if (message) {
+      input.classList.add("error");
+      input.setAttribute("aria-invalid", "true");
+      if (err) input.setAttribute("aria-describedby", err.id);
+      showFieldError(err, message);
+    } else {
+      input.classList.remove("error");
+      input.removeAttribute("aria-invalid");
+      hideFieldError(err);
+    }
+  }
+
+  function openMail(subject, lines) {
+    const body = lines.filter((line) => line && String(line).trim()).join("\n\n");
+    const href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = href;
+  }
+
+  function initContactPrefill() {
+    const select = document.getElementById("role");
+    if (!select) return;
+    const as = new URLSearchParams(window.location.search).get("as");
+    const map = {
+      government: "Cross River State Government or a public agency",
+      operator: "A fleet operator, assembler, or workshop",
+      investor: "An investor or lender",
+      press: "Press or research",
+    };
+    if (as && map[as]) select.value = map[as];
+  }
+
   function initContactForm() {
     const form = document.getElementById("contact-form");
     if (!form) return;
 
-    form.addEventListener("submit", async (e) => {
+    form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const fields = ["name", "email", "phone", "subject", "message"];
+      const fields = ["name", "email", "phone", "role", "message"];
       let valid = true;
 
       fields.forEach((key) => {
@@ -385,37 +427,29 @@
         const val = input.value.trim();
         let msg = "";
 
-        if (!val) msg = `${key.charAt(0).toUpperCase() + key.slice(1)} is required`;
-        else if (key === "email" && !validateEmail(val)) msg = "Invalid email";
-        else if (key === "message" && val.length < 10) msg = "Message must be at least 10 characters";
+        if (!val) msg = `${FIELD_LABELS[key]} is required.`;
+        else if (key === "email" && !validateEmail(val)) msg = "Enter a full email address, such as name@organisation.com.";
+        else if (key === "message" && val.length < 10) msg = "Write at least a sentence so we know what you need.";
 
-        if (msg) {
-          valid = false;
-          input.classList.add("error");
-          showFieldError(err, msg);
-        } else {
-          input.classList.remove("error");
-          hideFieldError(err);
-        }
+        if (msg) valid = false;
+        markField(input, err, msg);
       });
 
-      if (!valid) return;
-
-      const btn = form.querySelector('button[type="submit"]');
-      const success = document.getElementById("contact-success");
-      btn.disabled = true;
-      btn.textContent = "Sending...";
-
-      await new Promise((r) => setTimeout(r, 1500));
-
-      form.reset();
-      btn.disabled = false;
-      btn.innerHTML = 'Send Message <i data-lucide="send"></i>';
-      if (success) {
-        success.classList.add("show");
-        setTimeout(() => success.classList.remove("show"), 5000);
+      if (!valid) {
+        form.querySelector(".input-field.error")?.focus();
+        return;
       }
-      if (typeof lucide !== "undefined") lucide.createIcons();
+
+      const success = document.getElementById("contact-success");
+      const data = Object.fromEntries(new FormData(form).entries());
+      openMail(`Clover Green Power — ${data.role}`, [
+        `Name: ${data.name}`,
+        `Email: ${data.email}`,
+        `Phone: ${data.phone}`,
+        `Writing as: ${data.role}`,
+        data.message,
+      ]);
+      if (success) success.classList.add("show");
     });
   }
 
@@ -423,48 +457,41 @@
     const form = document.getElementById("investor-form-el");
     if (!form) return;
 
-    form.addEventListener("submit", async (e) => {
+    form.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = form.querySelector('[name="name"]');
       const email = form.querySelector('[name="email"]');
       const range = form.querySelector('[name="range"]');
       let valid = true;
 
-      [[name, "Name is required"], [email, "Email is required"], [range, "Please select an investment range"]].forEach(
-        ([input, reqMsg]) => {
-          const err = form.querySelector(`#${input.name}-error`);
-          if (!input.value.trim()) {
-            valid = false;
-            input.classList.add("error");
-            showFieldError(err, reqMsg);
-          } else if (input === email && !validateEmail(input.value)) {
-            valid = false;
-            input.classList.add("error");
-            showFieldError(err, "Invalid email");
-          } else {
-            input.classList.remove("error");
-            hideFieldError(err);
-          }
-        }
-      );
+      [
+        [name, "Name is required."],
+        [email, "Email is required."],
+        [range, "Select an indication of interest."],
+      ].forEach(([input, reqMsg]) => {
+        const err = form.querySelector(`#${input.name}-error`);
+        let msg = "";
+        if (!input.value.trim()) msg = reqMsg;
+        else if (input === email && !validateEmail(input.value)) msg = "Enter a full email address, such as name@organisation.com.";
+        if (msg) valid = false;
+        markField(input, err, msg);
+      });
 
-      if (!valid) return;
-
-      const btn = form.querySelector('button[type="submit"]');
-      const success = document.getElementById("investor-success");
-      btn.disabled = true;
-      btn.textContent = "Submitting...";
-
-      await new Promise((r) => setTimeout(r, 1500));
-
-      form.reset();
-      btn.disabled = false;
-      btn.innerHTML = 'Submit Inquiry <i data-lucide="send"></i>';
-      if (success) {
-        success.classList.add("show");
-        setTimeout(() => success.classList.remove("show"), 5000);
+      if (!valid) {
+        form.querySelector(".input-field.error")?.focus();
+        return;
       }
-      if (typeof lucide !== "undefined") lucide.createIcons();
+
+      const success = document.getElementById("investor-success");
+      const data = Object.fromEntries(new FormData(form).entries());
+      openMail("Clover Green Power — investment inquiry", [
+        `Name: ${data.name}`,
+        data.company ? `Organisation: ${data.company}` : "",
+        `Indication: ${data.range}`,
+        `Email: ${data.email}`,
+        data.message || "",
+      ]);
+      if (success) success.classList.add("show");
     });
   }
 
@@ -517,6 +544,9 @@
   }
 
   function syncSiteContact() {
+    const programme = document.querySelector("[data-site-programme]");
+    if (programme) programme.textContent = SITE.programmeAddress;
+
     const addr = document.querySelector("[data-site-address]");
     if (addr) addr.textContent = SITE.address;
 
@@ -544,6 +574,7 @@
     initCounters();
     initCharts();
     initFAQ();
+    initContactPrefill();
     initContactForm();
     initInvestorForm();
     initParticles();
